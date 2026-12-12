@@ -27,6 +27,8 @@ statement
 : NAME ASSIGN expr  
 | NAME augmentedAssign expr
 | ifStatement
+| whileStatement
+| forStatement
 ;
 
 expr
@@ -52,8 +54,43 @@ ifStatement
   (NEWLINE ELSE COLON block)?
 ;
 
+whileStatement
+: WHILE expr COLON block
+;
+
+forStatement
+: FOR NAME IN expr COLON block
+;
+
 block
-: (NEWLINE_INDENT statement)+
+: (NL1 statementAt1)+
+;
+
+statementAt1
+: simpleStatement
+| IF expr COLON block2 (NL1 ELIF expr COLON block2)* (NL1 ELSE COLON block2)?
+| WHILE expr COLON block2
+| FOR NAME IN expr COLON block2
+;
+
+block2
+: (NL2 statementAt2)+
+;
+
+statementAt2
+: simpleStatement
+| IF expr COLON block3 (NL2 ELIF expr COLON block3)* (NL2 ELSE COLON block3)?
+| WHILE expr COLON block3
+| FOR NAME IN expr COLON block3
+;
+
+block3
+: (NL3 simpleStatement)+
+;
+
+simpleStatement
+: NAME ASSIGN expr
+| NAME augmentedAssign expr
 ;
 
 augmentedAssign
@@ -69,8 +106,13 @@ atom
 | FLOAT
 | CHAR
 | STRING
+| functionCall
 | NAME
 | bool
+;
+
+functionCall
+: NAME LPAREN (expr (COMMA expr)*)? RPAREN
 ;
 
 bool
@@ -131,6 +173,10 @@ IF : 'if' ;
 ELIF : 'elif' ;
 ELSE: 'else' ;
 
+WHILE : 'while' ;
+FOR : 'for' ;
+IN : 'in' ;
+
 NAME : [a-zA-Z_] [a-zA-Z_0-9]* ;
 
 INT : [0-9]+ ;
@@ -148,9 +194,15 @@ STRING
     ;
 
 
-NEWLINE_INDENT : ( '\r'? '\n' [ \t]* ('#' ~[\r\n]*)? )* '\r'? '\n' [ \t]+ ;
+fragment INDENT_UNIT : '\t' | '    ' ;
+fragment LINE_BREAK  : '\r'? '\n' ;
+fragment BLANK_LINE  : LINE_BREAK [ \t]* ('#' ~[\r\n]*)? ;
 
-NEWLINE : ( '\r'? '\n' [ \t]* ('#' ~[\r\n]*)? )* '\r'? '\n' ;
+NL3 : BLANK_LINE* LINE_BREAK INDENT_UNIT INDENT_UNIT INDENT_UNIT ;
+NL2 : BLANK_LINE* LINE_BREAK INDENT_UNIT INDENT_UNIT ;
+NL1 : BLANK_LINE* LINE_BREAK INDENT_UNIT ;
+NEWLINE : BLANK_LINE* LINE_BREAK ;
 
+TRIPLE_QUOTED : '\'\'\'' .*? '\'\'\'' -> skip ;
 COMMENT : '#' ~[\r\n]* -> skip ;
 WS      : [ \t]+       -> skip ;
