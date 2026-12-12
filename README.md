@@ -13,7 +13,7 @@ December 11, 2026
 
 ## Demo Video
 
-[Watch the demo here](TBA)
+[Watch the demo here](https://youtu.be/N35NPGaKW3Y)
 
 ## Description
 
